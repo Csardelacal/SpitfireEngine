@@ -289,20 +289,11 @@ class URIPattern
 	/**
 	 * Creates a new URI Pattern from a string or returns the pattern if it was already an instance of URIPattern.
 	 * 
-	 * @param string|URIPattern $str
+	 * @param string $str
 	 * @return URIPattern
-	 * @throws \InvalidArgumentException If the pattern is not a string or an instance of URIPattern
 	 */
-	public static function make($str)
+	public static function make(string $str)
 	{
-		if ($str instanceof URIPattern) {
-			return $str;
-		}
-		elseif (is_string($str)) {
-			return new URIPattern($str);
-		}
-		else {
-			throw new \InvalidArgumentException('Invalid pattern for URIPattern::make', 1706091621);
-		}
+		return new URIPattern($str);
 	}
 }

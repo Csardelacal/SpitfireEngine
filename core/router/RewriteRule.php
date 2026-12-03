@@ -3,6 +3,7 @@
 use Closure;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
+use spitfire\exceptions\ApplicationException;
 
 /*
  * The MIT License
@@ -68,8 +69,14 @@ abstract class RewriteRule
 	 *
 	 * @var RequestHandlerInterface
 	 */
-	private $newRoute;
-	private $method;
+	private RequestHandlerInterface$newRoute;
+	
+	/**
+	 * The HTTP method(s) that this route will respond to.
+	 *
+	 * @var self::METHOD_*
+	 */
+	private int $method;
 	
 	/**
 	 * A route is a pattern Spitfire uses to redirect an URL to something else.
@@ -79,7 +86,7 @@ abstract class RewriteRule
 	 *
 	 * @param URIPattern $pattern
 	 * @param RequestHandlerInterface $new_route
-	 * @param int    $method
+	 * @param self::METHOD_* $method
 	 */
 	public function __construct(URIPattern $pattern, RequestHandlerInterface $new_route, int $method)
 	{
@@ -124,7 +131,10 @@ abstract class RewriteRule
 		return (bool)($this->method & $method);
 	}
 	
-	public function test(ServerRequestInterface $request)
+	/**
+	 * @throws ApplicationException If the request method is not supported or the URI does not match the pattern.
+	 */
+	public function test(ServerRequestInterface $request) : bool
 	{
 		
 		if ($this->testMethod($request->getMethod()) === false) {
@@ -161,6 +171,4 @@ abstract class RewriteRule
 		$this->pattern->where($var, $pattern);
 		return $this;
 	}
-	
-	abstract public function rewrite(ServerRequestInterface $request) :? Parameters;
 }
