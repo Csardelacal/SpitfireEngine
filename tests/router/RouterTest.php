@@ -31,7 +31,7 @@ use PHPUnit\Framework\TestCase;
 use spitfire\http\Headers;
 use spitfire\http\Request;
 use spitfire\core\router\Router;
-use spitfire\core\router\RouterResult;
+use spitfire\core\router\RouterMatchResult;
 use spitfire\core\router\URIPattern;
 use spitfire\io\stream\Stream;
 use tests\router\_support\TestController;
@@ -104,8 +104,16 @@ class RouterTest extends TestCase
 		$route1 = $router->get('/this/is/a/test/', [TestController::class, 'index']);
 		
 		$this->assertEquals(true, $route1->test($request), 'The route should match a route without trailing slash');
-		$this->assertEquals(true, $route1->test($request->withUri(URLReflection::fromURL('https://localhost/this/is/a/test/'))), 'The route should match a route with a trailing slash');
-		$this->assertEquals(false, $route1->test($request->withUri(URLReflection::fromURL('https://localhost/this/is/a/test/with/more'))), 'The route should not match excessive content');
+		$this->assertEquals(
+			true,
+			$route1->test($request->withUri(URLReflection::fromURL('https://localhost/this/is/a/test/'))),
+			'The route should match a route with a trailing slash'
+		);
+		$this->assertEquals(
+			false,
+			$route1->test($request->withUri(URLReflection::fromURL('https://localhost/this/is/a/test/with/more'))),
+			'The route should not match excessive content'
+		);
 	}
 	
 	public function testTrailingSlashStringRoute2()
@@ -123,7 +131,11 @@ class RouterTest extends TestCase
 		
 		#Create a route without a trailing slash
 		$route2 = $router->get('/this/is/a/test', ['TestController', 'index']);
-		$this->assertEquals(true, $route2->test($request->withUri(URLReflection::fromURL('https://localhost/this/is/a/test/with/more'))), 'The route should match a route with additional fragments');
+		$this->assertEquals(
+			true,
+			$route2->test($request->withUri(URLReflection::fromURL('https://localhost/this/is/a/test/with/more'))),
+			'The route should match a route with additional fragments'
+		);
 		$this->assertEquals(true, $route2->test($request), 'The route shoud match a route with a trailing slash');
 	}
 	
@@ -142,12 +154,12 @@ class RouterTest extends TestCase
 			[]
 		);
 		
-		$p1 = $router->rewrite($request->withUri(URLReflection::fromURL('https://localhost/test/provided')));
-		$p2 = $router->rewrite($request->withUri(URLReflection::fromURL('https://localhost/test')));
-		$p3 = $router->rewrite($request->withUri(URLReflection::fromURL('https://localhost/some')));
+		$p1 = $router->match($request->withUri(URLReflection::fromURL('https://localhost/test/provided')));
+		$p2 = $router->match($request->withUri(URLReflection::fromURL('https://localhost/test')));
+		$p3 = $router->match($request->withUri(URLReflection::fromURL('https://localhost/some')));
 		
-		$this->assertInstanceOf(RouterResult::class, $p1);
-		$this->assertInstanceOf(RouterResult::class, $p2);
+		$this->assertInstanceOf(RouterMatchResult::class, $p1);
+		$this->assertInstanceOf(RouterMatchResult::class, $p2);
 		$this->assertEquals(false, $p3->success());
 	}
 	

@@ -1,4 +1,5 @@
 <?php namespace tests\spitfire\core\router\Route;
+
 /*
  *
  * Copyright (C) 2023-2023 César de la Cal Bretschneider <cesar@magic3w.com>.
@@ -21,7 +22,7 @@
  */
 
 
-/* 
+/*
  * This file helps testing the basic functionality of Spitfire's router. It will
  * check that rewriting basic strings and Objects will work properly.
  */
@@ -37,14 +38,14 @@ use spitfire\core\Path;
 use spitfire\http\Request;
 use spitfire\core\router\Route;
 use spitfire\core\router\Router;
-use spitfire\core\router\RouterResult;
+use spitfire\core\router\RouterMatchResult;
 use spitfire\io\stream\Stream;
 
 class RouterNestedTest extends TestCase
 {
 	
 	/**
-	 * 
+	 *
 	 * @var Router
 	 */
 	private Router $router;
@@ -54,7 +55,7 @@ class RouterNestedTest extends TestCase
 		$this->router = new Router('/');
 	}
 	
-	public function testNested() 
+	public function testNested()
 	{
 		$this->router->scope('/test', function (Router $router) {
 			$this->assertEquals('/test', $router->getPrefix());
@@ -62,20 +63,20 @@ class RouterNestedTest extends TestCase
 		});
 		
 		$request = new Request(
-			'GET', 
-			URLReflection::fromURL('https://localhost/test/hello-world'), 
-			new Headers(), 
-			[], 
-			[], 
+			'GET',
+			URLReflection::fromURL('https://localhost/test/hello-world'),
+			new Headers(),
+			[],
+			[],
 			Stream::fromString(''),
 			[]
 		);
 		
-		$rewritten = $this->router->rewrite($request);
-		$this->assertInstanceOf(RouterResult::class, $rewritten);
+		$rewritten = $this->router->match($request);
+		$this->assertInstanceOf(RouterMatchResult::class, $rewritten);
 	}
 	
-	public function testMultipleNested() 
+	public function testMultipleNested()
 	{
 		$this->router->scope('/test', function (Router $router) {
 			$this->assertEquals('/test', $router->getPrefix());
@@ -87,35 +88,35 @@ class RouterNestedTest extends TestCase
 		});
 		
 		$request1 = new Request(
-			'GET', 
-			URLReflection::fromURL('https://localhost/test/test/hello-world'), 
-			new Headers(), 
-			[], 
-			[], 
+			'GET',
+			URLReflection::fromURL('https://localhost/test/test/hello-world'),
+			new Headers(),
+			[],
+			[],
 			Stream::fromString(''),
 			[]
 		);
 		
 		$request2 = new Request(
-			'GET', 
-			URLReflection::fromURL('https://localhost/test/hello-world'), 
-			new Headers(), 
-			[], 
-			[], 
+			'GET',
+			URLReflection::fromURL('https://localhost/test/hello-world'),
+			new Headers(),
+			[],
+			[],
 			Stream::fromString(''),
 			[]
 		);
 		
-		$r1 = $this->router->rewrite($request1);
-		$this->assertInstanceOf(RouterResult::class, $r1);
+		$r1 = $this->router->match($request1);
+		$this->assertInstanceOf(RouterMatchResult::class, $r1);
 		$this->assertEquals(true, $r1->success());
 		
-		$r2 = $this->router->rewrite($request2);
+		$r2 = $this->router->match($request2);
 		$this->assertEquals(false, $r2->success());
 	}
 	
 	/**
-	 * When a router is asked about the routes it contains, the 
+	 * When a router is asked about the routes it contains, the
 	 * router should always include the routes of it's children.
 	 */
 	public function testRouterCollectsNestedRoutes()
@@ -136,7 +137,7 @@ class RouterNestedTest extends TestCase
 	 * the router will get greedy and test the children's routes, which should not
 	 * happen.
 	 */
-	public function testRouterDoesNotStealFromItsChildren() 
+	public function testRouterDoesNotStealFromItsChildren()
 	{
 		$this->router->scope('/test/test', function (Router $router) {
 			$router->request('/hello-world', fn() => response(Stream::fromString('Bad')));
@@ -146,25 +147,27 @@ class RouterNestedTest extends TestCase
 			 * missing from the handler and it will not work appropriately.
 			 */
 			$router->middleware(new class implements MiddlewareInterface {
-				public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
-				{
+				public function process(
+					ServerRequestInterface $request,
+					RequestHandlerInterface $handler
+				) : ResponseInterface {
 					return response(Stream::fromString('Good'));
 				}
 			});
 		});
 		
 		$request1 = new Request(
-			'GET', 
-			URLReflection::fromURL('https://localhost/test/test/hello-world'), 
-			new Headers(), 
-			[], 
-			[], 
+			'GET',
+			URLReflection::fromURL('https://localhost/test/test/hello-world'),
+			new Headers(),
+			[],
+			[],
 			Stream::fromString(''),
 			[]
 		);
 		
-		$r1 = $this->router->rewrite($request1);
-		$this->assertInstanceOf(RouterResult::class, $r1);
+		$r1 = $this->router->match($request1);
+		$this->assertInstanceOf(RouterMatchResult::class, $r1);
 		$this->assertEquals(true, $r1->success());
 		
 		$response = $r1->getHandler()->handle($request1);

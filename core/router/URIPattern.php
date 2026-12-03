@@ -1,7 +1,11 @@
-<?php namespace spitfire\core\router;
+<?php
 
+declare(strict_types=1);
+namespace spitfire\core\router;
+
+use spitfire\core\router\exceptions\RouterCompilerException;
 use spitfire\collection\Collection;
-use spitfire\exceptions\ApplicationException;
+use spitfire\core\router\exceptions\RouterMatchingException;
 use spitfire\utils\Strings;
 
 /*
@@ -111,9 +115,9 @@ class URIPattern
 	}
 	
 	/**
-	 * 
-	 * 
-	 * @throws ApplicationException If the pattern is invalid and cannot be compiled into a regular expression
+	 *
+	 *
+	 * @throws RouterCompilerException If the pattern is invalid and cannot be compiled into a regular expression
 	 */
 	public function compile() : string
 	{
@@ -162,7 +166,7 @@ class URIPattern
 						list($var) = explode(':', $match[1]);
 						return sprintf('(%s)', $this->subpatterns[$var]?? '[^\/]*');
 				}
-				throw new ApplicationException('Bad pattern');
+				throw new RouterCompilerException('Bad pattern');
 			},
 			$this->pattern
 		));
@@ -175,7 +179,7 @@ class URIPattern
 	 *
 	 * @param string $uri
 	 * @return \spitfire\core\router\Parameters
-	 * @throws ApplicationException
+	 * @throws RouterCompilerException
 	 */
 	public function test(string $uri) :? Parameters
 	{
@@ -255,12 +259,12 @@ class URIPattern
 	 *
 	 * @param string[] $parameters
 	 * @return ?string
-	 * @throws ApplicationException
+	 * @throws RouterMatchingException
 	 */
 	public function reverse($parameters) : ?string
 	{
 		return preg_replace_callback(
-			'/\{([^\}]+)\}/', 
+			'/\{([^\}]+)\}/',
 			function (array $match) use ($parameters) : string {
 				$pieces = explode(':', $match[1], 2);
 				$variable = reset($pieces);
@@ -272,7 +276,7 @@ class URIPattern
 				$default = $pieces[1]?? null;
 				
 				if (!array_key_exists($variable, $parameters) && $default === null) {
-					throw new ApplicationException(
+					throw new RouterMatchingException(
 						sprintf('Undefined URL variable %s in %s', $variable, $this->pattern),
 						2110141646
 					);
@@ -281,14 +285,14 @@ class URIPattern
 				$_ret = $parameters[$variable]?? $default;
 				assert(is_string($_ret), 'The variable must be a string');
 				return $_ret;
-			}, 
+			},
 			$this->pattern
 		);
 	}
 	
 	/**
 	 * Creates a new URI Pattern from a string or returns the pattern if it was already an instance of URIPattern.
-	 * 
+	 *
 	 * @param string $str
 	 * @return URIPattern
 	 */

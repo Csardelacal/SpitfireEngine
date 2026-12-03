@@ -1,9 +1,9 @@
 <?php namespace spitfire\core\router;
 
 use Psr\Http\Server\RequestHandlerInterface;
-use spitfire\exceptions\ApplicationException;
+use spitfire\core\router\exceptions\RouterMatchingException;
 
-/* 
+/*
  * Copyright (C) 2021 César de la Cal Bretschneider <cesar@magic3w.com>.
  *
  * This library is free software; you can redistribute it and/or
@@ -23,12 +23,12 @@ use spitfire\exceptions\ApplicationException;
  */
 
 /**
- * The router result object is returned when a route matches (or not) a request.
+ * The router match result object is returned when a route matches (or not) a request.
  */
-class RouterResult
+class RouterMatchResult
 {
 	/**
-	 * 
+	 *
 	 * @var RequestHandlerInterface|null
 	 */
 	private $handler;
@@ -39,9 +39,9 @@ class RouterResult
 	}
 	
 	/**
-	 * Allows the result object to report whether the router was able to 
+	 * Allows the result object to report whether the router was able to
 	 * find a route that matches the request that it received.
-	 * 
+	 *
 	 * @return bool
 	 */
 	public function success() : bool
@@ -50,11 +50,11 @@ class RouterResult
 	}
 	
 	/**
-	 * Returns a requesthandler that the router suggested for handlign the request.
+	 * Returns a requesthandler that the router suggested for handling the request.
 	 * If the router did not match anything, this method will throw an exception
 	 * to report that the requesthandler cannot be used.
-	 * 
-	 * @throws ApplicationException
+	 *
+	 * @throws RouterMatchingException
 	 * @return RequestHandlerInterface
 	 */
 	public function getHandler(): RequestHandlerInterface
@@ -64,7 +64,7 @@ class RouterResult
 		 * that we call success before actually trying to retrieve the handler.
 		 */
 		if ($this->handler === null) {
-			throw new ApplicationException('Router was unable to match any route', 2106151027);
+			throw new RouterMatchingException('Router was unable to match any route', 2106151027);
 		}
 		
 		return $this->handler;

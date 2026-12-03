@@ -4,8 +4,10 @@ use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
+use spitfire\core\router\exceptions\RouterCompilerException;
+use spitfire\core\router\exceptions\RouterMatchingException;
 
-/* 
+/*
  * Copyright (C) 2021 César de la Cal Bretschneider <cesar@magic3w.com>.
  *
  * This library is free software; you can redistribute it and/or
@@ -28,7 +30,7 @@ use Psr\Http\Server\RequestHandlerInterface;
  * The routing middleware is one of the central components of Spitfire,
  * it allows the application to receive the request, and produce a response
  * based on the routes that the developers designed for the application.
- * 
+ *
  * This middleware is instanced by the webkernel, together with the router
  * that it needs in order to locate the appropriate controller.
  */
@@ -37,10 +39,10 @@ class RoutingMiddleware implements MiddlewareInterface
 	
 	/**
 	 * This router will be used to generate a response. Please note that we instance
-	 * it and do not use any gloabl functions to retrieve it. This provides us with a 
+	 * it and do not use any gloabl functions to retrieve it. This provides us with a
 	 * way more powerful mechanism for testing and reduces the cohesion of the components
 	 * significantly.
-	 * 
+	 *
 	 * @var Router
 	 */
 	private $router;
@@ -54,8 +56,10 @@ class RoutingMiddleware implements MiddlewareInterface
 	 * This routing middleware is based on the work of the PHP-FIG PSR15 working group,
 	 * it asks the router to query the current request for a matching route, and if it
 	 * is found. If this is the case, we generate a response from the route.
-	 * 
+	 *
 	 * @see https://www.php-fig.org/psr/psr-15/meta/
+	 * @throws RouterMatchingException If the request method is invalid.
+	 * @throws RouterCompilerException If the URI pattern cannot be compiled into a regular expression.
 	 */
 	public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
 	{
@@ -63,7 +67,7 @@ class RoutingMiddleware implements MiddlewareInterface
 		 * The router is expected to return a result object that we are going to query whether
 		 * the request can be handled by the router, and if so, how.
 		 */
-		$result = $this->router->rewrite($request);
+		$result = $this->router->match($request);
 		
 		/**
 		 * If the router returned a successful match, we will use that match to handle the request.
