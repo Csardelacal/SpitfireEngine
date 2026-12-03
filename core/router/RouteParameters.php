@@ -5,7 +5,7 @@
  * to gracefully manage the parameters and give them over to the callback function
  * that should replace it.
  */
-class Parameters
+class RouteParameters
 {
 	
 	/**
@@ -46,9 +46,9 @@ class Parameters
 	 *
 	 * @param string $key
 	 * @param string|null $value
-	 * @return Parameters
+	 * @return RouteParameters
 	 */
-	public function addParameter(string $key, ?string $value = null) : Parameters
+	public function addParameter(string $key, ?string $value = null) : RouteParameters
 	{
 		$this->parameters[$key] = $value;
 		return $this;
@@ -135,7 +135,7 @@ class Parameters
 	
 	public function merge($with)
 	{
-		$_return = new Parameters();
+		$_return = new RouteParameters();
 		$_return->setParameters(array_merge($this->getParameters(), $with->getParameters()));
 		return $_return;
 	}

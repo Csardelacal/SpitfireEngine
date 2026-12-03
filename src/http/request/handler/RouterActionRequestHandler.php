@@ -4,7 +4,7 @@ use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use ReflectionMethod;
-use spitfire\core\router\URIPattern;
+use spitfire\core\router\RoutePattern;
 use spitfire\exceptions\ApplicationException;
 use spitfire\io\stream\Stream;
 use spitfire\model\support\ReflectionParameterTransformer;
@@ -50,7 +50,7 @@ class RouterActionRequestHandler implements RequestHandlerInterface
 	
 	/**
 	 *
-	 * @var URIPattern
+	 * @var RoutePattern
 	 */
 	private $route;
 	
@@ -58,7 +58,7 @@ class RouterActionRequestHandler implements RequestHandlerInterface
 	
 	private $action;
 	
-	public function __construct(URIPattern $route, string $controller, string $action)
+	public function __construct(RoutePattern $route, string $controller, string $action)
 	{
 		$this->route = $route;
 		$this->controller = $controller;

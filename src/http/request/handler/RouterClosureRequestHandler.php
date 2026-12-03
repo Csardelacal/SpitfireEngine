@@ -7,11 +7,11 @@ use Psr\Http\Server\RequestHandlerInterface;
 use ReflectionFunction;
 use spitfire\http\Response;
 use spitfire\core\router\Route;
-use spitfire\core\router\URIPattern;
+use spitfire\core\router\RoutePattern;
 use spitfire\exceptions\ApplicationException;
 use spitfire\model\support\ReflectionParameterTransformer;
 
-/* 
+/*
  * Copyright (C) 2021 César de la Cal Bretschneider <cesar@magic3w.com>.
  *
  * This library is free software; you can redistribute it and/or
@@ -31,21 +31,21 @@ use spitfire\model\support\ReflectionParameterTransformer;
  */
 
 /**
- * 
+ *
  */
 class RouterClosureRequestHandler implements RequestHandlerInterface
 {
 	
 	/**
-	 * 
-	 * @var URIPattern
+	 *
+	 * @var RoutePattern
 	 */
 	private $route;
 	
 	private $closure;
 	
 	
-	public function __construct(URIPattern $route, Closure $closure)
+	public function __construct(RoutePattern $route, Closure $closure)
 	{
 		$this->route = $route;
 		$this->closure = $closure;

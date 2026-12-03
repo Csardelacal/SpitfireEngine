@@ -56,7 +56,7 @@ class Route
 	private $name = null;
 	
 	/**
-	 * @var URIPattern
+	 * @var RoutePattern
 	 */
 	private $pattern;
 	
@@ -80,11 +80,11 @@ class Route
 	 * directly send back a response or assign a custom controller, action and
 	 * object to the request.
 	 *
-	 * @param URIPattern $pattern
+	 * @param RoutePattern $pattern
 	 * @param RequestHandlerInterface $new_route
 	 * @param METHOD_FLAGS $method
 	 */
-	public function __construct(URIPattern $pattern, RequestHandlerInterface $new_route, int $method)
+	public function __construct(RoutePattern $pattern, RequestHandlerInterface $new_route, int $method)
 	{
 		$this->pattern   = $pattern;
 		$this->newRoute  = $new_route;
@@ -173,7 +173,7 @@ class Route
 	
 	/**
 	 *
-	 * @return URIPattern
+	 * @return RoutePattern
 	 */
 	public function getSource()
 	{

@@ -7,19 +7,19 @@ use spitfire\http\Headers;
 use spitfire\http\request\handler\RouterClosureRequestHandler;
 use spitfire\http\Request;
 use spitfire\http\Response;
-use spitfire\core\router\URIPattern;
+use spitfire\core\router\RoutePattern;
 use spitfire\io\stream\Stream;
 
 class Issue0026Test extends TestCase
 {
 	/**
 	 * Up until now, when performing a request, the application would mess up the request.
-	 * 
+	 *
 	 * @see https://github.com/Csardelacal/SpitfireEngine/issues/26
 	 */
 	public function testIssue1()
 	{
-		$route = new URIPattern('/{test}/');
+		$route = new RoutePattern('/{test}/');
 		$handler = new RouterClosureRequestHandler($route, function (string $test) {
 			return new Response(Stream::fromString($test));
 		});

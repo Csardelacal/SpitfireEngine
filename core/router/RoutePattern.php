@@ -5,7 +5,6 @@ namespace spitfire\core\router;
 
 use spitfire\core\router\exceptions\RouterCompilerException;
 use spitfire\collection\Collection;
-use spitfire\core\router\exceptions\RouterMatchingException;
 use spitfire\utils\Strings;
 
 /*
@@ -33,10 +32,10 @@ use spitfire\utils\Strings;
  */
 
 /**
- * The URIPattern class is a wrapper to gather several patterns and test them
- * simultaneously.
+ * A RoutePattern wraps a URL path pattern and tests whether a request path
+ * matches it, extracting the named variables as it goes.
  */
-class URIPattern
+class RoutePattern
 {
 	
 	/**
@@ -115,6 +114,16 @@ class URIPattern
 	}
 	
 	/**
+	 * Returns the raw pattern string this object was built from.
+	 *
+	 * @return string
+	 */
+	public function getPattern() : string
+	{
+		return $this->pattern;
+	}
+	
+	/**
 	 *
 	 *
 	 * @throws RouterCompilerException If the pattern is invalid and cannot be compiled into a regular expression
@@ -178,10 +187,10 @@ class URIPattern
 	 * ended it will throw a missmatch exception.
 	 *
 	 * @param string $uri
-	 * @return \spitfire\core\router\Parameters
+	 * @return \spitfire\core\router\RouteParameters
 	 * @throws RouterCompilerException
 	 */
-	public function test(string $uri) :? Parameters
+	public function test(string $uri) :? RouteParameters
 	{
 		
 		if (!preg_match_all($this->compile(), $uri, $raw)) {
@@ -223,7 +232,7 @@ class URIPattern
 			return $e[0];
 		}, $raw);
 		
-		$params = new Parameters();
+		$params = new RouteParameters();
 		
 		/**
 		 * The first match contains the entire URL, since it will match the complete
@@ -254,50 +263,14 @@ class URIPattern
 	}
 	
 	/**
-	 * Takes a parameter list and constructs a string URI from the combination
-	 * of patterns and parameters.
-	 *
-	 * @param string[] $parameters
-	 * @return ?string
-	 * @throws RouterMatchingException
-	 */
-	public function reverse($parameters) : ?string
-	{
-		return preg_replace_callback(
-			'/\{([^\}]+)\}/',
-			function (array $match) use ($parameters) : string {
-				$pieces = explode(':', $match[1], 2);
-				$variable = reset($pieces);
-				
-				/**
-				 * The default value for the variable, if specified should be used if the variable is not present in the
-				 * parameters array.
-				 */
-				$default = $pieces[1]?? null;
-				
-				if (!array_key_exists($variable, $parameters) && $default === null) {
-					throw new RouterMatchingException(
-						sprintf('Undefined URL variable %s in %s', $variable, $this->pattern),
-						2110141646
-					);
-				}
-				
-				$_ret = $parameters[$variable]?? $default;
-				assert(is_string($_ret), 'The variable must be a string');
-				return $_ret;
-			},
-			$this->pattern
-		);
-	}
-	
-	/**
-	 * Creates a new URI Pattern from a string or returns the pattern if it was already an instance of URIPattern.
+	 * Creates a new URI Pattern from a string or returns the pattern if it was
+	 * already an instance of RoutePattern.
 	 *
 	 * @param string $str
-	 * @return URIPattern
+	 * @return RoutePattern
 	 */
 	public static function make(string $str)
 	{
-		return new URIPattern($str);
+		return new RoutePattern($str);
 	}
 }

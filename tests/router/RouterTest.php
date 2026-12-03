@@ -32,7 +32,8 @@ use spitfire\http\Headers;
 use spitfire\http\Request;
 use spitfire\core\router\Router;
 use spitfire\core\router\RouterMatchResult;
-use spitfire\core\router\URIPattern;
+use spitfire\core\router\RoutePattern;
+use spitfire\core\router\RoutePatternBuilder;
 use spitfire\io\stream\Stream;
 use tests\router\_support\TestController;
 
@@ -165,7 +166,7 @@ class RouterTest extends TestCase
 	
 	public function testColonsInRoutes()
 	{
-		$pattern = URIPattern::make('/test/{param1}/more');
+		$pattern = RoutePattern::make('/test/{param1}/more');
 		
 		$p = $pattern->test('/test/this:is:a:test/more');
 		$this->assertNotNull($p->getParameter('param1'));
@@ -174,7 +175,7 @@ class RouterTest extends TestCase
 	
 	public function testSpecializedPatterns()
 	{
-		$pattern = URIPattern::make('/test/{param1}more');
+		$pattern = RoutePattern::make('/test/{param1}more');
 		$pattern->where('param1', '\d+');
 		
 		$p = $pattern->test('/test/11more');
@@ -198,7 +199,8 @@ class RouterTest extends TestCase
 	{
 		$router  = $this->router;
 		$route   = $router->get('/@{param1}', ['UserController', 'index']);
-		$url     = $route->getSource()->reverse(['param1' => 'hello_world']);
+		$builder = new RoutePatternBuilder($route->getSource());
+		$url     = $builder->reverse(['param1' => 'hello_world']);
 		
 		$this->assertEquals('/@hello_world', $url);
 	}

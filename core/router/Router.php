@@ -120,6 +120,7 @@ class Router
 	 * over PUT or DELETE due to it's behavior.
 	 *
 	 * @throws BadMethodCallException
+	 * @todo Fix wiki link
 	 * @param string $pattern A route valid pattern @link http://www.spitfirephp.com/wiki/index.php/Router/Patterns
 	 * @param Closure|string[]  $target  Where the content will be redirected to.
 	 * @link http://www.spitfirephp.com/wiki/index.php/Router/Target
@@ -135,6 +136,7 @@ class Router
 	 * is GET. Otherwise the request will be ignored.
 	 *
 	 * @throws BadMethodCallException
+	 * @todo Fix wiki link
 	 * @param string $pattern A route valid pattern @link http://www.spitfirephp.com/wiki/index.php/Router/Patterns
 	 * @param Closure|string[]  $target  Where the content will be redirected to.
 	 * @link http://www.spitfirephp.com/wiki/index.php/Router/Target
@@ -154,6 +156,7 @@ class Router
 	 * CORS policies when sending them.
 	 *
 	 * @throws BadMethodCallException
+	 * @todo Fix wiki link
 	 * @param string $pattern A route valid pattern @link http://www.spitfirephp.com/wiki/index.php/Router/Patterns
 	 * @param Closure|string[]  $target  Where the content will be redirected to.
 	 * @link http://www.spitfirephp.com/wiki/index.php/Router/Target
@@ -169,6 +172,7 @@ class Router
 	 * is PUT. Otherwise the request will be ignored.
 	 *
 	 * @throws BadMethodCallException
+	 * @todo Fix wiki link
 	 * @param string $pattern A route valid pattern @link http://www.spitfirephp.com/wiki/index.php/Router/Patterns
 	 * @param Closure|string[]  $target  Where the content will be redirected to.
 	 * @link http://www.spitfirephp.com/wiki/index.php/Router/Target
@@ -184,6 +188,7 @@ class Router
 	 * is DELETE. Otherwise the request will be ignored.
 	 *
 	 * @throws BadMethodCallException
+	 * @todo Fix wiki link
 	 * @param string $pattern A route valid pattern @link http://www.spitfirephp.com/wiki/index.php/Router/Patterns
 	 * @param Closure|string[]  $target  Where the content will be redirected to.
 	 * @link http://www.spitfirephp.com/wiki/index.php/Router/Target
@@ -199,6 +204,7 @@ class Router
 	 * is POST. Otherwise the request will be ignored.
 	 *
 	 * @throws BadMethodCallException
+	 * @todo Fix wiki link
 	 * @param string $pattern A route valid pattern @link http://www.spitfirephp.com/wiki/index.php/Router/Patterns
 	 * @param Closure|string[]  $target  Where the content will be redirected to.
 	 * @link http://www.spitfirephp.com/wiki/index.php/Router/Target
@@ -230,7 +236,7 @@ class Router
 	 */
 	public function addRoute($pattern, $target, $method = 0x03, $protocol = 0x03)
 	{
-		$match = URIPattern::make(rtrim($this->prefix, '/') . '/' . ltrim($pattern, '/'));
+		$match = RoutePattern::make(rtrim($this->prefix, '/') . '/' . ltrim($pattern, '/'));
 		
 		/**
 		 * We always wrap our target in a function to be invoked if the router

@@ -68,6 +68,7 @@ class RestrictionGroup
 	 * Adds a restriction to the current query. Restraining the data a field
 	 * in it can contain.
 	 *
+	 * @todo Fix wiki link
 	 * @see  http://www.spitfirephp.com/wiki/index.php/Method:spitfire/storage/database/Query::addRestriction
 	 *
 	 * @param FieldIdentifier $field
@@ -100,6 +101,7 @@ class RestrictionGroup
 	 * Adds a restriction to the current query. Restraining the data a field
 	 * in it can contain.
 	 *
+	 * @todo Fix wiki link
 	 * @see  http://www.spitfirephp.com/wiki/index.php/Method:spitfire/storage/database/Query::addRestriction
 	 *
 	 * @param callable(TableIdentifierInterface):Query $generator
@@ -118,6 +120,7 @@ class RestrictionGroup
 	 * Adds a restriction to the current query. Restraining the data a field
 	 * in it can contain.
 	 *
+	 * @todo Fix wiki link
 	 * @see  http://www.spitfirephp.com/wiki/index.php/Method:spitfire/storage/database/Query::addRestriction
 	 *
 	 * @param callable(TableIdentifierInterface):Query $generator
